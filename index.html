@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Для Полины ❄️</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #08080c;
+            --surface: rgba(255, 255, 255, 0.04);
+            --surface-hover: rgba(255, 255, 255, 0.08);
+            --border: rgba(255, 255, 255, 0.09);
+            --accent: #ff3b6b;
+            --accent-glow: rgba(255, 59, 107, 0.35);
+            --gold: #f5c451;
+            --text: #f4f4f6;
+            --muted: #8e8e9e;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg);
+            background-image: 
+                radial-gradient(circle at 15% 10%, rgba(255, 59, 107, 0.12), transparent 40%),
+                radial-gradient(circle at 85% 85%, rgba(99, 102, 241, 0.1), transparent 45%);
+            color: var(--text);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+            line-height: 1.5;
+        }
+
+        #snowCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        #lockScreen {
+            position: fixed;
+            inset: 0;
+            background: rgba(8, 8, 12, 0.96);
+            backdrop-filter: blur(20px);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            transition: opacity 0.6s ease, visibility 0.6s ease;
+        }
+
+        #lockScreen.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .lock-box {
+            width: 100%;
+            max-width: 380px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 32px 24px;
+            text-align: center;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+        }
+
+        .lock-icon {
+            font-size: 2.4rem;
+            margin-bottom: 12px;
+            display: inline-block;
+            animation: pulse 2.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+        }
+
+        .lock-box h2 {
+            font-size: 1.35rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .lock-box p {
+            font-size: 0.88rem;
+            color: var(--muted);
+            margin-bottom: 22px;
+        }
+
+        .pass-input {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.45);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 14px 16px;
+            color: #fff;
+            font-size: 1rem;
+            text-align: center;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            margin-bottom: 14px;
+        }
+
+        .pass-input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        .pass-input.shake {
+            animation: shake 0.35s ease;
+            border-color: #ef4444;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            75% { transform: translateX(8px); }
+        }
+
+        .btn-primary {
+            width: 100%;
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            border-radius: 14px;
+            padding: 14px 20px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.15s, background 0.2s, box-shadow 0.2s;
+            box-shadow: 0 8px 20px -4px var(--accent-glow);
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        .lock-hint {
+            margin-top: 14px;
+            font-size: 0.8rem;
+            color: var(--accent);
+            min-height: 20px;
+        }
+
+        .wrapper {
+            position: relative;
+            z-index: 10;
+            max-width: 540px;
+            margin: 0 auto;
+            padding: 28px 18px 80px;
+            opacity: 0;
+            transform: translateY(16px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        .wrapper.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .top-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            padding: 6px 14px;
+            border-radius: 99px;
+            font-size: 0.78rem;
+            color: var(--muted);
+            margin-bottom: 18px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        header h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.3rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, #fff 30%, #ffb3c6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        header p {
+            font-size: 0.92rem;
+            color: var(--muted);
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            padding: 22px;
+            margin-bottom: 16px;
+            backdrop-filter: blur(12px);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
+
+        .card-title {
+            font-size: 0.82rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--muted);
+        }
+
+        .player-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .play-btn {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: var(--accent);
+            border: none;
+            color: #fff;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            box-shadow: 0 6px 16px var(--accent-glow);
+            transition: transform 0.15s;
+        }
+
+        .play-btn:active {
+            transform: scale(0.94);
+        }
+
+        .track-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .track-name {
+            font-size: 0.98rem;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .track-sub {
+            font-size: 0.8rem;
+            color: var(--muted);
+            margin-bottom: 8px;
+        }
+
+        .progress-wrap {
+            width: 100%;
+            height: 5px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 99px;
+            cursor: pointer;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--accent);
+            border-radius: 99px;
+            transition: width 0.1s linear;
+        }
+
+        .counter-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            text-align: center;
+        }
+
+        .counter-item {
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 14px 6px;
+        }
+
+        .counter-val {
+            font-size: 1.45rem;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+            color: #fff;
+            display: block;
+        }
+
+        .counter-lbl {
+            font-size: 0.72rem;
+            color: var(--muted);
+            margin-top: 2px;
+            display: block;
+        }
+
+        .tyumen-row {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .tyumen-clock {
+            font-size: 1.9rem;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: -0.02em;
+        }
+
+        .ny-badge {
+            font-size: 0.8rem;
+            color: var(--gold);
+            background: rgba(245, 196, 81, 0.1);
+            border: 1px solid rgba(245, 196, 81, 0.25);
+            padding: 5px 10px;
+            border-radius: 10px;
+        }
+
+        .reason-box {
+            min-height: 74px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-size: 1.02rem;
+            font-weight: 500;
+            padding: 10px;
+            color: #fff;
+        }
+
+        .btn-secondary {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 12px;
+            border-radius: 12px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 8px;
+        }
+
+        .btn-secondary:hover {
+            background: var(--surface-hover);
+        }
+
+        .coupons-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .coupon-btn {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 14px 12px;
+            text-align: left;
+            color: var(--text);
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .coupon-btn:hover {
+            border-color: rgba(255, 59, 107, 0.5);
+            background: rgba(255, 59, 107, 0.08);
+        }
+
+        .coupon-btn.used {
+            border-color: #10b981;
+            background: rgba(16, 185, 129, 0.1);
+        }
+
+        .coupon-emoji {
+            font-size: 1.3rem;
+            margin-bottom: 6px;
+            display: block;
+        }
+
+        .coupon-name {
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: block;
+            line-height: 1.3;
+        }
+
+        .coupon-status {
+            font-size: 0.72rem;
+            color: var(--muted);
+            margin-top: 4px;
+            display: block;
+        }
+
+        .slider-wrap {
+            margin: 12px 0 6px;
+        }
+
+        input[type=range] {
+            width: 100%;
+            accent-color: var(--accent);
+            cursor: pointer;
+        }
+
+        .miss-value {
+            text-align: center;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 10px;
+        }
+
+        textarea {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 14px;
+            color: #fff;
+            font-family: inherit;
+            font-size: 0.92rem;
+            resize: none;
+            outline: none;
+            margin-bottom: 12px;
+        }
+
+        textarea:focus {
+            border-color: var(--accent);
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #181820;
+            border: 1px solid var(--border);
+            color: #fff;
+            padding: 12px 20px;
+            border-radius: 99px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            z-index: 200;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+            white-space: nowrap;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        #debugPanel {
+            display: none;
+            margin-top: 16px;
+            background: #000;
+            border: 1px solid #333;
+            border-radius: 12px;
+            padding: 12px;
+            font-family: monospace;
+            font-size: 0.75rem;
+            color: #10b981;
+            text-align: left;
+            word-break: break-all;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="snowCanvas"></canvas>
+
+    <!-- ЭКРАН ПАРОЛЯ -->
+    <div id="lockScreen">
+        <div class="lock-box">
+            <div class="lock-icon">🔒</div>
+            <h2>Закрытый доступ</h2>
+            <p>Введи слово, которым я тебя называю, чтобы открыть страницу</p>
+            <input type="text" id="passInput" class="pass-input" placeholder="Напиши сюда..." autocomplete="off">
+            <button class="btn-primary" onclick="checkPassword()">Войти</button>
+            <div class="lock-hint" id="lockHint"></div>
+        </div>
+    </div>
+
+    <!-- ОСНОВНОЙ КОНТЕНТ -->
+    <div class="wrapper" id="mainWrapper">
+        <div style="text-align: center;">
+            <div class="top-badge" id="secretBadge" onclick="handleSecretTap()">
+                <span>❄️ ТЮМЕНЬ • NEW YEAR VIBE</span>
+            </div>
+        </div>
+
+        <header>
+            <h1>Для тебя, Полина</h1>
+            <p>Маленькое место, сделанное специально к приближению Нового года</p>
+        </header>
+
+        <!-- 1. ПЛЕЕР -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">Наш трек</span>
+                <span class="card-title" id="trackTime">00:00</span>
+            </div>
+            <div class="player-row">
+                <button class="play-btn" id="playBtn" onclick="toggleAudio()">▶</button>
+                <div class="track-info">
+                    <div class="track-name">Спонсор твоих проблем</div>
+                    <div class="track-sub">Баста</div>
+                    <div class="progress-wrap" id="progressWrap" onclick="seekAudio(event)">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                </div>
+            </div>
+            <audio id="audioPlayer" src="sponsor.mp3" loop preload="auto"></audio>
+        </div>
+
+        <!-- 2. СЧЕТЧИК ОТНОШЕНИЙ (18 ДНЕЙ) -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">Мы вместе уже</span>
+                <span class="card-title" style="color: var(--accent);">❤️</span>
+            </div>
+            <div class="counter-grid">
+                <div class="counter-item">
+                    <span class="counter-val" id="relDays">18</span>
+                    <span class="counter-lbl">дней</span>
+                </div>
+                <div class="counter-item">
+                    <span class="counter-val" id="relHours">00</span>
+                    <span class="counter-lbl">часов</span>
+                </div>
+                <div class="counter-item">
+                    <span class="counter-val" id="relMins">00</span>
+                    <span class="counter-lbl">минут</span>
+                </div>
+                <div class="counter-item">
+                    <span class="counter-val" id="relSecs">00</span>
+                    <span class="counter-lbl">секунд</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. ТЮМЕНСКОЕ ВРЕМЯ И НОВЫЙ ГОД -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">Время в Тюмени (UTC+5)</span>
+                <span class="card-title">🎄</span>
+            </div>
+            <div class="tyumen-row">
+                <div class="tyumen-clock" id="tyumenClock">--:--:--</div>
+                <div class="ny-badge" id="nyCountdown">До 2027: -- дн.</div>
+            </div>
+        </div>
+
+        <!-- 4. ПРИЧИНЫ / МЫСЛИ -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">Почему ты особенная</span>
+                <span class="card-title" id="reasonCounter">1 / 7</span>
+            </div>
+            <div class="reason-box" id="reasonText">
+                С тобой даже обычные вечера ощущаются как праздник
+            </div>
+            <button class="btn-secondary" onclick="nextReason()">Дальше →</button>
+        </div>
+
+        <!-- 5. КУПОНЫ -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">Новогодние купоны для Полины</span>
+                <span class="card-title">🎟️</span>
+            </div>
+            <div class="coupons-grid">
+                <div class="coupon-btn" id="c1" onclick="activateCoupon('c1', 'Ночная покатушка по Тюмени 🚗')">
+                    <span class="coupon-emoji">🚗</span>
+                    <span class="coupon-name">Ночная покатушка по Тюмени</span>
+                    <span class="coupon-status">Нажми, чтобы выбрать</span>
+                </div>
+                <div class="coupon-btn" id="c2" onclick="activateCoupon('c2', 'Вечер фильмов и вкусняшек 🍿')">
+                    <span class="coupon-emoji">🍿</span>
+                    <span class="coupon-name">Кино и много вкусняшек</span>
+                    <span class="coupon-status">Нажми, чтобы выбрать</span>
+                </div>
+                <div class="coupon-btn" id="c3" onclick="activateCoupon('c3', 'Исполнение любого желания ✨')">
+                    <span class="coupon-emoji">✨</span>
+                    <span class="coupon-name">Исполнение любого желания</span>
+                    <span class="coupon-status">Нажми, чтобы выбрать</span>
+                </div>
+                <div class="coupon-btn" id="c4" onclick="activateCoupon('c4', 'Массаж и обнимашки без лимита 🤗')">
+                    <span class="coupon-emoji">🤗</span>
+                    <span class="coupon-name">Обнимашки без лимита</span>
+                    <span class="coupon-status">Нажми, чтобы выбрать</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 6. ШКАЛА СКУЧАНИЯ -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">Насколько сильно скучаешь?</span>
+                <span class="card-title">💌</span>
+            </div>
+            <div class="miss-value" id="missVal">100%</div>
+            <div class="slider-wrap">
+                <input type="range" id="missSlider" min="0" max="1000" value="100" oninput="updateMiss(this.value)">
+            </div>
+            <button class="btn-secondary" onclick="sendMiss()">Отправить мне результат</button>
+        </div>
+
+        <!-- 7. ПРЯМОЕ СООБЩЕНИЕ -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">Написать мне напрямую</span>
+                <span class="card-title">✉️</span>
+            </div>
+            <textarea id="directMsg" rows="3" placeholder="Напиши сюда что угодно — я сразу получу это в Telegram..."></textarea>
+            <button class="btn-primary" onclick="sendDirectMsg()">Отправить</button>
+        </div>
+
+        <div id="debugPanel"></div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // ================= НАСТРОЙКИ =================
+        const BOT_TOKEN = '9034195349:AAGdMAjNMJ1XHBd4YfYFR0qFmO52OLt8tAA';
+        const ADMIN_ID = '834827090';
+
+        // Ровно 18 дней назад от текущего момента (5 декабря 2026 -> 17 ноября 2026)
+        const START_DATE_MS = Date.now() - (18 * 24 * 60 * 60 * 1000);
+
+        // Допустимые пароли (в нижнем регистре)
+        const VALID_PASSWORDS = ['киса', 'киса киса', 'киса-киса', 'кисуля', 'кисонька', 'котенок', 'котёнок'];
+
+        // ================= ЛОГИРОВАНИЕ В TELEGRAM =================
+        const sessionStart = Date.now();
+        let tapCount = 0;
+
+        function getDeviceInfo() {
+            const ua = navigator.userAgent;
+            let device = 'ПК / Ноутбук';
+            if (/iPhone/i.test(ua)) device = 'iPhone';
+            else if (/iPad/i.test(ua)) device = 'iPad';
+            else if (/Android/i.test(ua)) device = 'Android';
+            return `${device} (${window.innerWidth}x${window.innerHeight})`;
+        }
+
+        function getTyumenTimeString() {
+            const now = new Date();
+            const utc = now.getTime() + (now.getTimezoneOffset() * 60000);
+            const tyumen = new Date(utc + (3600000 * 5));
+            return tyumen.toLocaleString('ru-RU');
+        }
+
+        async function sendLog(eventTitle, details = '') {
+            const debugEl = document.getElementById('debugPanel');
+            const timeStr = getTyumenTimeString();
+            const text = `🔔 <b>${eventTitle}</b>
+🕒 Тюмень: <code>${timeStr}</code>
+📱 Устройство: <code>${getDeviceInfo()}</code>${details ? '
+📝 ' + details : ''}`;
+
+            if (!BOT_TOKEN || !ADMIN_ID) {
+                if (debugEl) debugEl.innerHTML += `[OFFLINE LOG] ${eventTitle} ${details}<br>`;
+                return;
+            }
+
+            const url = `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`;
+            const payload = JSON.stringify({
+                chat_id: ADMIN_ID,
+                text: text,
+                parse_mode: 'HTML'
+            });
+
+            try {
+                const res = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: payload,
+                    keepalive: true
+                });
+                const data = await res.json();
+                if (debugEl) {
+                    debugEl.innerHTML += `[TG ${data.ok ? 'OK' : 'ERR'}] ${eventTitle}: ${JSON.stringify(data)}<br>`;
+                }
+            } catch (err) {
+                if (debugEl) debugEl.innerHTML += `[FETCH ERR] ${err.message}<br>`;
+            }
+        }
+
+        function handleSecretTap() {
+            tapCount++;
+            if (tapCount >= 3) {
+                const dp = document.getElementById('debugPanel');
+                dp.style.display = dp.style.display === 'block' ? 'none' : 'block';
+                tapCount = 0;
+                sendLog('Тест диагностики из скрытой панели');
+            }
+        }
+
+        window.addEventListener('load', () => {
+            sendLog('Открыла ссылку на сайт 👀', `Referrer: ${document.referrer || 'Прямой переход'}`);
+        });
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'hidden') {
+                const sec = Math.round((Date.now() - sessionStart) / 1000);
+                sendLog('Свернула / закрыла вкладку 🚪', `Пробыла на сайте: ${sec} сек.`);
+            }
+        });
+
+        // ================= ПРОВЕРКА ПАРОЛЯ =================
+        const passInput = document.getElementById('passInput');
+        passInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') checkPassword();
+        });
+
+        function checkPassword() {
+            const raw = passInput.value.trim();
+            const clean = raw.toLowerCase().replace(/[!.,?]/g, '');
+
+            if (!raw) return;
+
+            if (VALID_PASSWORDS.includes(clean)) {
+                document.getElementById('lockScreen').classList.add('hidden');
+                document.getElementById('mainWrapper').classList.add('visible');
+                sendLog('Ввела правильный пароль! 🔓', `Ввод: «${raw}»`);
+                startAudioAuto();
+            } else {
+                passInput.classList.remove('shake');
+                void passInput.offsetWidth;
+                passInput.classList.add('shake');
+                document.getElementById('lockHint').textContent = 'Не угадала, попробуй ещё раз 😉';
+                sendLog('Неудачная попытка входа ❌', `Ввела: «${raw}»`);
+            }
+        }
+
+        // ================= АУДИОПЛЕЕР =================
+        const audio = document.getElementById('audioPlayer');
+        const playBtn = document.getElementById('playBtn');
+        const progressFill = document.getElementById('progressFill');
+        const trackTime = document.getElementById('trackTime');
+
+        function startAudioAuto() {
+            audio.volume = 0.85;
+            audio.play().then(() => {
+                playBtn.textContent = '⏸';
+                sendLog('Заиграл трек: Баста — Спонсор твоих проблем 🎵');
+            }).catch(() => {
+                playBtn.textContent = '▶';
+            });
+        }
+
+        function toggleAudio() {
+            if (audio.paused) {
+                audio.play();
+                playBtn.textContent = '⏸';
+                sendLog('Нажала Play на треке ▶️');
+            } else {
+                audio.pause();
+                playBtn.textContent = '▶';
+                sendLog('Поставила трек на паузу ⏸');
+            }
+        }
+
+        audio.addEventListener('timeupdate', () => {
+            if (!audio.duration) return;
+            const pct = (audio.currentTime / audio.duration) * 100;
+            progressFill.style.width = pct + '%';
+            const m = Math.floor(audio.currentTime / 60).toString().padStart(2, '0');
+            const s = Math.floor(audio.currentTime % 60).toString().padStart(2, '0');
+            trackTime.textContent = `${m}:${s}`;
+        });
+
+        function seekAudio(e) {
+            if (!audio.duration) return;
+            const rect = e.currentTarget.getBoundingClientRect();
+            const pos = (e.clientX - rect.left) / rect.width;
+            audio.currentTime = pos * audio.duration;
+        }
+
+        // ================= СЧЕТЧИКИ И ЧАСЫ ТЮМЕНИ =================
+        function updateClocks() {
+            const nowMs = Date.now();
+            const diff = Math.max(0, nowMs - START_DATE_MS);
+
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+            const mins = Math.floor((diff / (1000 * 60)) % 60);
+            const secs = Math.floor((diff / 1000) % 60);
+
+            document.getElementById('relDays').textContent = days;
+            document.getElementById('relHours').textContent = hours.toString().padStart(2, '0');
+            document.getElementById('relMins').textContent = mins.toString().padStart(2, '0');
+            document.getElementById('relSecs').textContent = secs.toString().padStart(2, '0');
+
+            // Тюмень (UTC+5)
+            const now = new Date();
+            const utc = now.getTime() + (now.getTimezoneOffset() * 60000);
+            const tyumen = new Date(utc + (3600000 * 5));
+
+            const th = tyumen.getHours().toString().padStart(2, '0');
+            const tm = tyumen.getMinutes().toString().padStart(2, '0');
+            const ts = tyumen.getSeconds().toString().padStart(2, '0');
+            document.getElementById('tyumenClock').textContent = `${th}:${tm}:${ts}`;
+
+            // До Нового 2027 года в Тюмени
+            const nextYear = tyumen.getFullYear() + 1;
+            const nyTarget = Date.UTC(nextYear, 0, 1, 0, 0, 0) - (3600000 * 5);
+            const nyDiff = Math.max(0, nyTarget - nowMs);
+            const nyDays = Math.floor(nyDiff / (1000 * 60 * 60 * 24));
+            const nyHours = Math.floor((nyDiff / (1000 * 60 * 60)) % 24);
+            document.getElementById('nyCountdown').textContent = `До ${nextYear}: ${nyDays} дн. ${nyHours} ч.`;
+        }
+        setInterval(updateClocks, 1000);
+        updateClocks();
+
+        // ================= ПРИЧИНЫ / КАРТОЧКИ =================
+        const reasons = [
+            "С тобой даже обычные вечера ощущаются как праздник",
+            "Мне нравится твой смех и то, как ты смотришь на мир",
+            "За эти 18 дней ты стала для меня по-настоящему родным человеком",
+            "Рядом с тобой хочется становиться лучше каждый день",
+            "Твои сообщения всегда поднимают настроение, каким бы сложным ни был день",
+            "Хочу встретить этот Новый год так, чтобы он запомнился нам надолго",
+            "Ты — моя самая любимая киса ❤️"
+        ];
+        let reasonIdx = 0;
+
+        function nextReason() {
+            reasonIdx = (reasonIdx + 1) % reasons.length;
+            document.getElementById('reasonText').textContent = reasons[reasonIdx];
+            document.getElementById('reasonCounter').textContent = `${reasonIdx + 1} / ${reasons.length}`;
+            sendLog('Листает карточки причин ✨', `Карточка №${reasonIdx + 1}: «${reasons[reasonIdx]}»`);
+        }
+
+        // ================= КУПОНЫ =================
+        function activateCoupon(id, title) {
+            const el = document.getElementById(id);
+            el.classList.add('used');
+            el.querySelector('.coupon-status').textContent = 'Выбрано ✓';
+            showToast(`Купон активирован: ${title}`);
+            sendLog('Активировала купон! 🎟️', `Выбор: <b>${title}</b>`);
+        }
+
+        // ================= ШКАЛА СКУЧАНИЯ =================
+        function updateMiss(val) {
+            document.getElementById('missVal').textContent = val + '%';
+        }
+
+        function sendMiss() {
+            const val = document.getElementById('missSlider').value;
+            showToast(`Отправлено: скучаю на ${val}% ❤️`);
+            sendLog('Оценила, насколько скучает 💌', `Результат: <b>${val}%</b>`);
+        }
+
+        // ================= ЛИЧНОЕ СООБЩЕНИЕ =================
+        function sendDirectMsg() {
+            const box = document.getElementById('directMsg');
+            const msg = box.value.trim();
+            if (!msg) {
+                showToast('Сначала напиши текст');
+                return;
+            }
+            sendLog('Написала личное сообщение! 💬', `Текст: <i>«${msg}»</i>`);
+            box.value = '';
+            showToast('Сообщение отправлено мне в Telegram ✓');
+        }
+
+        function showToast(text) {
+            const t = document.getElementById('toast');
+            t.textContent = text;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 3000);
+        }
+
+        // ================= СНЕГОПАД НА CANVAS =================
+        const canvas = document.getElementById('snowCanvas');
+        const ctx = canvas.getContext('2d');
+        let flakes = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        for (let i = 0; i < 65; i++) {
+            flakes.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                r: Math.random() * 2.5 + 0.8,
+                d: Math.random() * 0.8 + 0.3
+            });
+        }
+
+        function drawSnow() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+            ctx.beginPath();
+            for (let f of flakes) {
+                ctx.moveTo(f.x, f.y);
+                ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2, true);
+            }
+            ctx.fill();
+            for (let f of flakes) {
+                f.y += f.d;
+                f.x += Math.sin(f.y * 0.01) * 0.3;
+                if (f.y > canvas.height) {
+                    f.y = -5;
+                    f.x = Math.random() * canvas.width;
+                }
+            }
+            requestAnimationFrame(drawSnow);
+        }
+        drawSnow();
+    </script>
+</body>
+</html>
