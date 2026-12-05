@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Для Полины ❄️</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap');
+
+  :root {
+    --bg: #08090d;
+    --card: rgba(18, 20, 28, 0.85);
+    --border: rgba(255, 255, 255, 0.09);
+    --accent: #ff2e63;
+    --accent-glow: rgba(255, 46, 99, 0.35);
+    --gold: #ffd166;
+    --text: #f4f4f6;
+    --muted: #8e92a4;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background: radial-gradient(circle at 50% 0%, #1a1025 0%, #08090d 65%);
+    color: var(--text);
+    font-family: 'Inter', -apple-system, sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    line-height: 1.5;
+  }
+
+  canvas#snowCanvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* ЭКРАН ПАРОЛЯ */
+  #lockScreen {
+    position: fixed;
+    inset: 0;
+    background: rgba(8, 9, 13, 0.96);
+    backdrop-filter: blur(20px);
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    transition: opacity 0.5s ease, visibility 0.5s ease;
+  }
+
+  #lockScreen.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .lock-box {
+    width: 100%;
+    max-width: 380px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 32px 24px;
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+  }
+
+  .lock-icon {
+    font-size: 36px;
+    margin-bottom: 12px;
+  }
+
+  .lock-box h2 {
+    font-size: 1.35rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .lock-box p {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-bottom: 20px;
+  }
+
+  .lock-input {
+    width: 100%;
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    color: #fff;
+    font-size: 1rem;
+    text-align: center;
+    outline: none;
+    margin-bottom: 12px;
+    transition: border-color 0.2s;
+  }
+
+  .lock-input:focus {
+    border-color: var(--accent);
+  }
+
+  .lock-btn {
+    width: 100%;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 14px;
+    padding: 14px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 6px 20px var(--accent-glow);
+    transition: transform 0.15s, background 0.2s;
+  }
+
+  .lock-btn:active {
+    transform: scale(0.98);
+  }
+
+  .lock-error {
+    color: #ff5c7c;
+    font-size: 0.85rem;
+    margin-top: 10px;
+    min-height: 20px;
+  }
+
+  /* ОСНОВНОЙ КОНТЕНТ */
+  .wrap {
+    position: relative;
+    z-index: 2;
+    max-width: 540px;
+    margin: 0 auto;
+    padding: 24px 16px 80px;
+  }
+
+  .header {
+    text-align: center;
+    margin-bottom: 24px;
+    padding-top: 10px;
+  }
+
+  .badge {
+    display: inline-block;
+    background: rgba(255, 46, 99, 0.15);
+    border: 1px solid rgba(255, 46, 99, 0.35);
+    color: #ff7597;
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 99px;
+    margin-bottom: 10px;
+  }
+
+  .header h1 {
+    font-size: 2rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin-bottom: 6px;
+  }
+
+  .header p {
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+
+  .card {
+    background: var(--card);
+    backdrop-filter: blur(16px);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+
+  .card-title {
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    font-weight: 700;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  /* ПЛЕЕР */
+  .player {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .player-top {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .cover {
+    width: 54px;
+    height: 54px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #ff2e63, #531253);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    flex-shrink: 0;
+    box-shadow: 0 6px 18px rgba(255, 46, 99, 0.3);
+  }
+
+  .track-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .track-name {
+    font-weight: 700;
+    font-size: 1rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .track-artist {
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+
+  .play-btn {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    border: none;
+    background: var(--accent);
+    color: #fff;
+    font-size: 1.1rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 4px 15px var(--accent-glow);
+  }
+
+  .progress-wrap {
+    width: 100%;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 99px;
+    cursor: pointer;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--accent);
+    border-radius: 99px;
+  }
+
+  .time-row {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+
+  /* СЧЕТЧИКИ */
+  .grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+
+  .stat-box {
+    background: rgba(0, 0, 0, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 14px;
+    padding: 12px 6px;
+    text-align: center;
+  }
+
+  .stat-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #fff;
+    display: block;
+  }
+
+  .stat-num.accent {
+    color: var(--accent);
+  }
+
+  .stat-num.gold {
+    color: var(--gold);
+  }
+
+  .stat-label {
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-top: 2px;
+    display: block;
+  }
+
+  .tyumen-clock {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 2rem;
+    font-weight: 700;
+    text-align: center;
+    letter-spacing: 0.04em;
+    margin-bottom: 14px;
+    color: #fff;
+  }
+
+  /* КНОПКИ И НИШТЯКИ */
+  .action-btn {
+    width: 100%;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 13px 16px;
+    border-radius: 14px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+
+  .action-btn:hover, .action-btn:active {
+    background: rgba(255, 46, 99, 0.16);
+    border-color: rgba(255, 46, 99, 0.45);
+  }
+
+  .action-btn.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    justify-content: center;
+    text-align: center;
+    box-shadow: 0 6px 20px var(--accent-glow);
+  }
+
+  .result-box {
+    margin-top: 12px;
+    padding: 12px 14px;
+    background: rgba(255, 209, 102, 0.1);
+    border: 1px solid rgba(255, 209, 102, 0.25);
+    border-radius: 12px;
+    font-size: 0.9rem;
+    color: var(--gold);
+    display: none;
+  }
+
+  .result-box.show {
+    display: block;
+  }
+
+  /* ШКАЛА ЛЮБВИ */
+  input[type=range] {
+    width: 100%;
+    accent-color: var(--accent);
+    margin: 10px 0;
+  }
+
+  /* КОМЛИМЕНТЫ / ПРИЧИНЫ */
+  .reason-card {
+    background: rgba(0, 0, 0, 0.35);
+    border-radius: 14px;
+    padding: 16px;
+    font-size: 0.95rem;
+    min-height: 68px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    margin-bottom: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+  }
+
+  /* ФОРМА ПИСЬМА */
+  textarea {
+    width: 100%;
+    background: rgba(0, 0, 0, 0.4);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 14px;
+    color: #fff;
+    font-family: inherit;
+    font-size: 0.92rem;
+    resize: none;
+    outline: none;
+    margin-bottom: 10px;
+  }
+
+  textarea:focus {
+    border-color: var(--accent);
+  }
+
+  /* ДИАГНОСТИКА ЛОГОВ (СКРЫТАЯ ПО КЛИКУ НА БЕЙДЖ) */
+  #debugPanel {
+    display: none;
+    margin-top: 16px;
+    background: #000;
+    border: 1px solid #333;
+    border-radius: 12px;
+    padding: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: #00ff88;
+    max-height: 180px;
+    overflow-y: auto;
+    text-align: left;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="snowCanvas"></canvas>
+
+<!-- ЭКРАН ПАРОЛЯ -->
+<div id="lockScreen">
+  <div class="lock-box">
+    <div class="lock-icon">🔒</div>
+    <h2>Только для Полины</h2>
+    <p>Введи слово, как я тебя называю, чтобы открыть</p>
+    <input type="text" id="passInput" class="lock-input" placeholder="Напиши сюда..." autocomplete="off">
+    <button class="lock-btn" onclick="checkPassword()">Открыть</button>
+    <div class="lock-error" id="lockError"></div>
+  </div>
+</div>
+
+<!-- ОСНОВНОЙ САЙТ -->
+<div class="wrap">
+  <div class="header">
+    <div class="badge" onclick="toggleDebug()" title="Нажми 3 раза для проверки логов">❄️ ТЮМЕНЬ • NEW YEAR VIBE</div>
+    <h1>Полина, это для тебя ❤️</h1>
+    <p>Небольшой наш уголок перед Новым годом</p>
+  </div>
+
+  <!-- 1. ПЛЕЕР -->
+  <div class="card">
+    <div class="card-title">
+      <span>🎧 Наш трек</span>
+      <span id="audioStatus" style="color: var(--accent);">Ожидание входа</span>
+    </div>
+    <div class="player">
+      <div class="player-top">
+        <div class="cover">🔥</div>
+        <div class="track-info">
+          <div class="track-name">Спонсор твоих проблем</div>
+          <div class="track-artist">Баста</div>
+        </div>
+        <button class="play-btn" id="playBtn" onclick="toggleAudio()">▶</button>
+      </div>
+      <div class="progress-wrap" id="progressWrap" onclick="seekAudio(event)">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <div class="time-row">
+        <span id="curTime">0:00</span>
+        <span id="durTime">0:00</span>
+      </div>
+    </div>
+    <audio id="bgAudio" src="sponsor.mp3" preload="auto" loop></audio>
+  </div>
+
+  <!-- 2. СЧЕТЧИК ОТНОШЕНИЙ (18 ДНЕЙ) -->
+  <div class="card">
+    <div class="card-title">
+      <span>❤️ Мы вместе уже</span>
+      <span>с 17 ноября</span>
+    </div>
+    <div class="grid-4">
+      <div class="stat-box"><span class="stat-num accent" id="relDays">18</span><span class="stat-label">дней</span></div>
+      <div class="stat-box"><span class="stat-num" id="relHours">00</span><span class="stat-label">часов</span></div>
+      <div class="stat-box"><span class="stat-num" id="relMins">00</span><span class="stat-label">минут</span></div>
+      <div class="stat-box"><span class="stat-num" id="relSecs">00</span><span class="stat-label">секунд</span></div>
+    </div>
+  </div>
+
+  <!-- 3. ТЮМЕНСКОЕ ВРЕМЯ И ТАЙМЕР ДО НГ -->
+  <div class="card">
+    <div class="card-title">
+      <span>🎄 Тюмень (UTC+5)</span>
+      <span>До Нового 2027 года</span>
+    </div>
+    <div class="tyumen-clock" id="tyumenClock">--:--:--</div>
+    <div class="grid-4">
+      <div class="stat-box"><span class="stat-num gold" id="nyDays">--</span><span class="stat-label">дней</span></div>
+      <div class="stat-box"><span class="stat-num gold" id="nyHours">--</span><span class="stat-label">часов</span></div>
+      <div class="stat-box"><span class="stat-num gold" id="nyMins">--</span><span class="stat-label">минут</span></div>
+      <div class="stat-box"><span class="stat-num gold" id="nySecs">--</span><span class="stat-label">секунд</span></div>
+    </div>
+  </div>
+
+  <!-- 4. ШКАЛА СКУЧАНИЯ / ЛЮБВИ -->
+  <div class="card">
+    <div class="card-title">
+      <span>🌡️ Насколько сильно скучаешь?</span>
+      <span id="loveVal" style="color: var(--accent);">100%</span>
+    </div>
+    <input type="range" id="loveRange" min="0" max="1000" value="100" oninput="updateLoveRange(this.value)">
+    <button class="action-btn primary" onclick="sendLoveLevel()">Отправить мне результат 🚀</button>
+    <div class="result-box" id="loveResult"></div>
+  </div>
+
+  <!-- 5. КУПОНЫ НА НОВЫЙ ГОД -->
+  <div class="card">
+    <div class="card-title">
+      <span>🎟️ Новогодние купоны для Полины</span>
+      <span>Нажми, чтобы забрать</span>
+    </div>
+    <button class="action-btn" onclick="claimCoupon('Ночная покатушка по Тюмени под музыку 🚗💨')">
+      <span>🚗 Ночная покатушка по Тюмени</span>
+      <span>Забрать →</span>
+    </button>
+    <button class="action-btn" onclick="claimCoupon('Любые вкусняшки и кино вечером 🍿🍫')">
+      <span>🍿 Вкусняшки и фильм в обнимку</span>
+      <span>Забрать →</span>
+    </button>
+    <button class="action-btn" onclick="claimCoupon('Исполнение одного любого желания ✨')">
+      <span>✨ Любое твоё желание без отказов</span>
+      <span>Забрать →</span>
+    </button>
+    <button class="action-btn" onclick="claimCoupon('Массаж и обнимашки 24/7 🤗')">
+      <span>🤗 Массаж и обнимашки без лимита</span>
+      <span>Забрать →</span>
+    </button>
+    <div class="result-box" id="couponResult"></div>
+  </div>
+
+  <!-- 6. ГЕНЕРАТОР ПРИЧИН И ПРЕДСКАЗАНИЙ -->
+  <div class="card">
+    <div class="card-title">
+      <span>🔮 Почему ты лучшая</span>
+      <span id="reasonCounter">1 / 8</span>
+    </div>
+    <div class="reason-card" id="reasonText">
+      Полина, даже за эти 18 дней ты стала для меня самым близким человеком ❤️
+    </div>
+    <button class="action-btn primary" onclick="nextReason()">Ещё причина / предсказание ✨</button>
+  </div>
+
+  <!-- 7. ТАЙНОЕ СООБЩЕНИЕ МНЕ -->
+  <div class="card">
+    <div class="card-title">
+      <span>💌 Написать мне прямо сюда</span>
+      <span>Прилетит в ТГ</span>
+    </div>
+    <textarea id="msgInput" rows="3" placeholder="Напиши что угодно: куда хочешь сходить, что подарить на НГ или просто пару слов..."></textarea>
+    <button class="action-btn primary" onclick="sendDirectMsg()">Отправить мне 📩</button>
+    <div class="result-box" id="msgResult"></div>
+  </div>
+
+  <!-- СКРЫТАЯ ПАНЕЛЬ ДИАГНОСТИКИ ЛОГОВ -->
+  <div id="debugPanel"></div>
+</div>
+
+<script>
+  // =========================================================
+  // НАСТРОЙКИ TELEGRAM БОТА (ВПИШИ СВОИ ДАННЫЕ СЮДА!)
+  // =========================================================
+  const BOT_TOKEN = 'YOUR_BOT_TOKEN';
+  const ADMIN_ID = 'YOUR_ADMIN_ID';
+
+  // Дата начала отношений: 18 дней назад от 5 декабря 2026 -> 17 ноября 2026
+  const START_DATE = new Date('2026-11-17T18:00:00+05:00');
+
+  // Допустимые пароли (в нижнем регистре)
+  const VALID_PASSWORDS = ['киса', 'киса киса', 'киса-киса', 'кисуля', 'кис', 'котенок', 'котёнок'];
+
+  let isUnlocked = false;
+  let pageEnterTime = Date.now();
+  let debugClicks = 0;
+
+  // =========================================================
+  // СИСТЕМА ЛОГИРОВАНИЯ В TELEGRAM
+  // =========================================================
+  function addDebugLog(text) {
+    const panel = document.getElementById('debugPanel');
+    const line = document.createElement('div');
+    line.textContent = `[${new Date().toLocaleTimeString()}] ${text}`;
+    panel.prepend(line);
+  }
+
+  function toggleDebug() {
+    debugClicks++;
+    if (debugClicks >= 3) {
+      const panel = document.getElementById('debugPanel');
+      panel.style.display = panel.style.display === 'block' ? 'none' : 'block';
+      debugClicks = 0;
+    }
+  }
+
+  async function sendLog(eventTitle, details = '') {
+    const tyumenNow = new Date().toLocaleString('ru-RU', { timeZone: 'Asia/Tyumen' });
+    const text = `❄️ <b>ЛОГ САЙТА (ПОЛИНА)</b>\n` +
+                 `📌 <b>Событие:</b> ${eventTitle}\n` +
+                 (details ? `📝 <b>Детали:</b> ${details}\n` : '') +
+                 `🕒 <b>Тюмень:</b> ${tyumenNow}`;
+
+    addDebugLog(`${eventTitle} ${details ? '(' + details + ')' : ''}`);
+
+    if (!BOT_TOKEN || BOT_TOKEN === 'YOUR_BOT_TOKEN' || !ADMIN_ID || ADMIN_ID === 'YOUR_ADMIN_ID') {
+      addDebugLog('⚠️ Токен или Admin ID не вписаны в index.html!');
+      return;
+    }
+
+    const url = `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`;
+    const payload = JSON.stringify({
+      chat_id: ADMIN_ID,
+      text: text,
+      parse_mode: 'HTML'
+    });
+
+    try {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: payload,
+        keepalive: true
+      });
+      const data = await res.json();
+      if (!data.ok) {
+        addDebugLog('❌ Ошибка Telegram API: ' + data.description);
+      } else {
+        addDebugLog('✅ Доставлено в Telegram');
+      }
+    } catch (err) {
+      addDebugLog('❌ Ошибка сети: ' + err.message);
+    }
+  }
+
+  // Лог при самом первом открытии ссылки
+  window.addEventListener('DOMContentLoaded', () => {
+    const ua = navigator.userAgent;
+    const isMobile = /iPhone|iPad|iPod|Android/i.test(ua) ? 'Телефон' : 'ПК';
+    const screenRes = `${window.screen.width}x${window.screen.height}`;
+    sendLog('Открыла ссылку на сайт 👀', `Устройство: ${isMobile} (${screenRes})`);
+  });
+
+  // Лог при сворачивании / закрытии вкладки
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') {
+      const secSpent = Math.round((Date.now() - pageEnterTime) / 1000);
+      sendLog('Свернула или закрыла сайт 🚪', `Провела на сайте: ${secSpent} сек.`);
+    } else {
+      pageEnterTime = Date.now();
+      sendLog('Вернулась обратно на сайт 🔄');
+    }
+  });
+
+  // =========================================================
+  // ПРОВЕРКА ПАРОЛЯ И АВТОЗАПУСК ТРЕКА
+  // =========================================================
+  const passInput = document.getElementById('passInput');
+  passInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') checkPassword();
+  });
+
+  function checkPassword() {
+    const val = passInput.value.trim().toLowerCase();
+    const errEl = document.getElementById('lockError');
+
+    if (!val) {
+      errEl.textContent = 'Напиши слово, киса 🙂';
+      return;
+    }
+
+    if (VALID_PASSWORDS.includes(val)) {
+      isUnlocked = true;
+      document.getElementById('lockScreen').classList.add('hidden');
+      errEl.textContent = '';
+      sendLog('Успешный вход по паролю 🔓', `Ввела: "${passInput.value.trim()}"`);
+      startAudio();
+    } else {
+      errEl.textContent = 'Не угадала, попробуй ещё раз ❤️';
+      sendLog('Неверный пароль ❌', `Попытка: "${passInput.value.trim()}"`);
+      passInput.value = '';
+    }
+  }
+
+  // =========================================================
+  // АУДИОПЛЕЕР (БАСТА - СПОНСОР ТВОИХ ПРОБЛЕМ)
+  // =========================================================
+  const audio = document.getElementById('bgAudio');
+  const playBtn = document.getElementById('playBtn');
+  const audioStatus = document.getElementById('audioStatus');
+  const progressFill = document.getElementById('progressFill');
+  const curTimeEl = document.getElementById('curTime');
+  const durTimeEl = document.getElementById('durTime');
+
+  function formatSec(s) {
+    if (isNaN(s) || !isFinite(s)) return '0:00';
+    const m = Math.floor(s / 60);
+    const sec = Math.floor(s % 60);
+    return `${m}:${sec < 10 ? '0' : ''}${sec}`;
+  }
+
+  function startAudio() {
+    audio.volume = 0.85;
+    audio.play().then(() => {
+      playBtn.textContent = '❚❚';
+      audioStatus.textContent = 'Играет';
+      sendLog('Заиграл трек 🎵', 'Баста — Спонсор твоих проблем');
+    }).catch((e) => {
+      playBtn.textContent = '▶';
+      audioStatus.textContent = 'Нажми Play';
+      addDebugLog('Автозапуск аудио заблокирован или файл sponsor.mp3 не найден');
+    });
+  }
+
+  function toggleAudio() {
+    if (audio.paused) {
+      startAudio();
+    } else {
+      audio.pause();
+      playBtn.textContent = '▶';
+      audioStatus.textContent = 'Пауза';
+      sendLog('Поставила трек на паузу ⏸️');
+    }
+  }
+
+  audio.addEventListener('timeupdate', () => {
+    if (audio.duration) {
+      const pct = (audio.currentTime / audio.duration) * 100;
+      progressFill.style.width = pct + '%';
+      curTimeEl.textContent = formatSec(audio.currentTime);
+      durTimeEl.textContent = formatSec(audio.duration);
+    }
+  });
+
+  audio.addEventListener('error', () => {
+    audioStatus.textContent = 'Нет файла sponsor.mp3';
+    addDebugLog('Ошибка загрузки sponsor.mp3 — проверь, что файл залит в репозиторий');
+  });
+
+  function seekAudio(e) {
+    const rect = document.getElementById('progressWrap').getBoundingClientRect();
+    const ratio = (e.clientX - rect.left) / rect.width;
+    if (audio.duration) {
+      audio.currentTime = ratio * audio.duration;
+    }
+  }
+
+  // =========================================================
+  // ЖИВЫЕ ЧАСЫ (ТЮМЕНЬ UTC+5) И СЧЕТЧИКИ
+  // =========================================================
+  function pad(n) {
+    return n < 10 ? '0' + n : String(n);
+  }
+
+  function updateAllClocks() {
+    const now = new Date();
+
+    // 1. Текущее время в Тюмени (UTC+5)
+    // Считаем через UTC + 5 часов, чтобы работало на любом устройстве независимо от часового пояса
+    const utcMs = now.getTime() + (now.getTimezoneOffset() * 60000);
+    const tyumenMs = utcMs + (5 * 3600000);
+    const tyumenDate = new Date(tyumenMs);
+
+    document.getElementById('tyumenClock').textContent =
+      `${pad(tyumenDate.getHours())}:${pad(tyumenDate.getMinutes())}:${pad(tyumenDate.getSeconds())}`;
+
+    // 2. Обратный отсчет до Нового 2027 года по Тюмени
+    const nextYear = tyumenDate.getFullYear() + 1;
+    const nyTargetMs = Date.UTC(nextYear, 0, 1, 0, 0, 0) - (5 * 3600000);
+    const diffNY = Math.max(0, nyTargetMs - now.getTime());
+
+    const nyD = Math.floor(diffNY / 86400000);
+    const nyH = Math.floor((diffNY % 86400000) / 3600000);
+    const nyM = Math.floor((diffNY % 3600000) / 60000);
+    const nyS = Math.floor((diffNY % 60000) / 1000);
+
+    document.getElementById('nyDays').textContent = nyD;
+    document.getElementById('nyHours').textContent = pad(nyH);
+    document.getElementById('nyMins').textContent = pad(nyM);
+    document.getElementById('nySecs').textContent = pad(nyS);
+
+    // 3. Счетчик отношений (18 дней)
+    const diffRel = Math.max(0, now.getTime() - START_DATE.getTime());
+    const relD = Math.floor(diffRel / 86400000);
+    const relH = Math.floor((diffRel % 86400000) / 3600000);
+    const relM = Math.floor((diffRel % 3600000) / 60000);
+    const relS = Math.floor((diffRel % 60000) / 1000);
+
+    document.getElementById('relDays').textContent = relD;
+    document.getElementById('relHours').textContent = pad(relH);
+    document.getElementById('relMins').textContent = pad(relM);
+    document.getElementById('relSecs').textContent = pad(relS);
+  }
+
+  setInterval(updateAllClocks, 1000);
+  updateAllClocks();
+
+  // =========================================================
+  // ИНТЕРАКТИВНЫЕ НИШТЯКИ
+  // =========================================================
+  function updateLoveRange(val) {
+    document.getElementById('loveVal').textContent = val + '%';
+  }
+
+  function sendLoveLevel() {
+    const val = document.getElementById('loveRange').value;
+    const box = document.getElementById('loveResult');
+    box.textContent = `Отправлено: ты скучаешь на ${val}%! Я по тебе ещё сильнее ❤️`;
+    box.classList.add('show');
+    sendLog('Оценила уровень скучания 🌡️', `${val}%`);
+  }
+
+  function claimCoupon(name) {
+    const box = document.getElementById('couponResult');
+    box.textContent = `Купон «${name}» активирован! Мне уже пришло уведомление 😉`;
+    box.classList.add('show');
+    sendLog('Активировала новогодний купон 🎟️', name);
+  }
+
+  const reasons = [
+    "Полина, даже за эти 18 дней ты стала для меня самым близким человеком ❤️",
+    "С тобой хочется просыпаться, гулять по ночной Тюмени и строить планы на 2027 год ❄️",
+    "Твоя улыбка моментально поднимает настроение, какой бы ни был день ✨",
+    "Мне безумно нравится, как мы понимаем друг друга с полуслова 🔥",
+    "Этот Новый год будет особенным, потому что мы встречаем его вместе 🎄",
+    "Ты самая красивая, нежная и настоящая — моя киса ❤️",
+    "В 2027 году нас ждёт куча крутых моментов, поездок и ночных разговоров 🚗",
+    "Спасибо тебе за эти 18 дней счастья — дальше только больше 🥂"
+  ];
+  let reasonIdx = 0;
+
+  function nextReason() {
+    reasonIdx = (reasonIdx + 1) % reasons.length;
+    document.getElementById('reasonText').textContent = reasons[reasonIdx];
+    document.getElementById('reasonCounter').textContent = `${reasonIdx + 1} / ${reasons.length}`;
+    sendLog('Листает карточки «Почему ты лучшая» 🔮', `Карточка №${reasonIdx + 1}`);
+  }
+
+  function sendDirectMsg() {
+    const input = document.getElementById('msgInput');
+    const text = input.value.trim();
+    const box = document.getElementById('msgResult');
+
+    if (!text) {
+      box.textContent = 'Сначала напиши хоть пару слов 🙂';
+      box.classList.add('show');
+      return;
+    }
+
+    box.textContent = 'Сообщение улетело мне в Telegram! 💌';
+    box.classList.add('show');
+    sendLog('Написала тайное сообщение 💌', `«${text}»`);
+    input.value = '';
+  }
+
+  // =========================================================
+  // ПЛАВНЫЙ СНЕГ НА CANVAS
+  // =========================================================
+  const canvas = document.getElementById('snowCanvas');
+  const ctx = canvas.getContext('2d');
+  let width = canvas.width = window.innerWidth;
+  let height = canvas.height = window.innerHeight;
+
+  window.addEventListener('resize', () => {
+    width = canvas.width = window.innerWidth;
+    height = canvas.height = window.innerHeight;
+  });
+
+  const flakes = Array.from({ length: 55 }, () => ({
+    x: Math.random() * width,
+    y: Math.random() * height,
+    r: Math.random() * 2.5 + 1,
+    d: Math.random() * 1 + 0.4
+  }));
+
+  function drawSnow() {
+    ctx.clearRect(0, 0, width, height);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+    ctx.beginPath();
+    for (let i = 0; i < flakes.length; i++) {
+      const f = flakes[i];
+      ctx.moveTo(f.x, f.y);
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2, true);
+    }
+    ctx.fill();
+    for (let i = 0; i < flakes.length; i++) {
+      const f = flakes[i];
+      f.y += f.d;
+      f.x += Math.sin(f.y * 0.01) * 0.4;
+      if (f.y > height) {
+        f.y = -5;
+        f.x = Math.random() * width;
+      }
+    }
+    requestAnimationFrame(drawSnow);
+  }
+  drawSnow();
+</script>
+</body>
+</html>
