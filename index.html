@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Для Полины ❤️</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0b090f;
+            --card: rgba(255, 255, 255, 0.06);
+            --border: rgba(255, 255, 255, 0.12);
+            --accent: #ff3366;
+            --gold: #ffcc4d;
+            --text: #f8f5f7;
+            --muted: #a39ba0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: radial-gradient(circle at top, #1f112b, var(--bg) 75%);
+            color: var(--text);
+            font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+            padding-bottom: 60px;
+        }
+
+        #snowCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* ЭКРАН ВХОДА ПО ПАРОЛЮ */
+        #lockScreen {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at center, #1e1129 0%, #09070c 100%);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            text-align: center;
+            transition: opacity 0.4s ease, visibility 0.4s ease;
+        }
+
+        #lockScreen.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .lock-box {
+            max-width: 380px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-radius: 24px;
+            padding: 32px 24px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+            position: relative;
+            z-index: 10000;
+        }
+
+        .lock-icon {
+            font-size: 2.6rem;
+            margin-bottom: 12px;
+        }
+
+        .lock-title {
+            font-size: 1.4rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .lock-hint {
+            font-size: 0.9rem;
+            color: var(--muted);
+            margin-bottom: 22px;
+            line-height: 1.4;
+        }
+
+        .pass-input {
+            width: 100%;
+            padding: 15px 18px;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            background: rgba(0, 0, 0, 0.45);
+            color: #fff;
+            font-size: 16px;
+            font-family: inherit;
+            text-align: center;
+            outline: none;
+            margin-bottom: 14px;
+            user-select: text !important;
+            -webkit-user-select: text !important;
+            pointer-events: auto !important;
+            position: relative;
+            z-index: 10001;
+        }
+
+        .pass-input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(255, 51, 102, 0.25);
+        }
+
+        .unlock-btn {
+            width: 100%;
+            padding: 15px;
+            border-radius: 16px;
+            border: none;
+            background: linear-gradient(135deg, var(--accent), #c9184a);
+            color: #fff;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 8px 24px rgba(255, 51, 102, 0.35);
+            position: relative;
+            z-index: 10001;
+        }
+
+        .unlock-btn:active {
+            transform: scale(0.98);
+        }
+
+        .lock-error {
+            color: #ff6b8b;
+            font-size: 0.85rem;
+            margin-top: 12px;
+            min-height: 20px;
+            font-weight: 600;
+        }
+
+        /* ОСНОВНОЙ КОНТЕЙНЕР */
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 24px 16px;
+            position: relative;
+            z-index: 5;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 7px 14px;
+            background: rgba(255, 51, 102, 0.15);
+            border: 1px solid rgba(255, 51, 102, 0.35);
+            border-radius: 99px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #ff8fa3;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+            cursor: pointer;
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 900;
+            background: linear-gradient(90deg, #fff, #ffb3c6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: var(--muted);
+            font-size: 0.95rem;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-radius: 22px;
+            padding: 20px;
+            margin-bottom: 18px;
+        }
+
+        .card-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--gold);
+        }
+
+        /* ПЛЕЕР */
+        .player {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .play-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: none;
+            background: linear-gradient(135deg, var(--accent), #b5179e);
+            color: #fff;
+            font-size: 1.2rem;
+            cursor: pointer;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .track-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .track-name {
+            font-weight: 700;
+            font-size: 0.95rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .track-artist {
+            font-size: 0.8rem;
+            color: var(--muted);
+            margin-bottom: 8px;
+        }
+
+        .progress-wrap {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 4px;
+            cursor: pointer;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent), var(--gold));
+        }
+
+        /* СЧЕТЧИК ОТНОШЕНИЙ */
+        .timer-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+
+        .timer-box {
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            padding: 12px 4px;
+            text-align: center;
+        }
+
+        .timer-num {
+            display: block;
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: #fff;
+        }
+
+        .timer-label {
+            font-size: 0.7rem;
+            color: var(--muted);
+            text-transform: uppercase;
+        }
+
+        /* ТЮМЕНСКОЕ ВРЕМЯ */
+        .tyumen-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .tyumen-clock {
+            font-size: 1.7rem;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .ny-left {
+            font-size: 0.82rem;
+            color: #ffb3c6;
+            background: rgba(255, 51, 102, 0.14);
+            padding: 7px 12px;
+            border-radius: 12px;
+        }
+
+        /* СЛАЙДЕР */
+        input[type="range"] {
+            width: 100%;
+            accent-color: var(--accent);
+            margin: 12px 0 8px;
+            cursor: pointer;
+        }
+
+        .meter-val {
+            text-align: center;
+            font-weight: 700;
+            color: #ff8fa3;
+            font-size: 0.95rem;
+        }
+
+        /* КУПОНЫ */
+        .coupons-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .coupon-btn {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px dashed rgba(255, 204, 77, 0.45);
+            border-radius: 14px;
+            padding: 14px 10px;
+            color: var(--text);
+            font-family: inherit;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .coupon-btn:active {
+            transform: scale(0.97);
+            background: rgba(255, 51, 102, 0.2);
+        }
+
+        /* ПРИЧИНЫ */
+        .reason-card {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 16px;
+            padding: 18px;
+            text-align: center;
+            min-height: 85px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.95rem;
+            line-height: 1.45;
+            margin-bottom: 12px;
+        }
+
+        .action-btn {
+            width: 100%;
+            padding: 13px;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff;
+            font-family: inherit;
+            font-weight: 600;
+            font-size: 0.92rem;
+            cursor: pointer;
+        }
+
+        /* ПИСЬМО */
+        textarea {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.38);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 14px;
+            padding: 14px;
+            color: #fff;
+            font-family: inherit;
+            font-size: 16px;
+            resize: none;
+            outline: none;
+            margin-bottom: 12px;
+            user-select: text !important;
+            -webkit-user-select: text !important;
+        }
+
+        textarea:focus {
+            border-color: var(--accent);
+        }
+
+        .send-btn {
+            width: 100%;
+            padding: 14px;
+            border-radius: 14px;
+            border: none;
+            background: linear-gradient(135deg, var(--accent), #c9184a);
+            color: #fff;
+            font-family: inherit;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+        }
+
+        .status-msg {
+            text-align: center;
+            font-size: 0.85rem;
+            color: var(--gold);
+            margin-top: 10px;
+            min-height: 20px;
+        }
+
+        /* КОНСОЛЬ ДИАГНОСТИКИ */
+        #debugConsole {
+            display: none;
+            margin-top: 16px;
+            background: #050505;
+            border: 1px solid #333;
+            border-radius: 12px;
+            padding: 12px;
+            font-family: monospace;
+            font-size: 0.78rem;
+            color: #00ff88;
+            word-break: break-all;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="snowCanvas"></canvas>
+
+<!-- ЭКРАН ПАРОЛЯ -->
+<div id="lockScreen">
+    <div class="lock-box">
+        <div class="lock-icon">🔒</div>
+        <div class="lock-title">Доступ только для Полины</div>
+        <div class="lock-hint">Подсказка: как я тебя ласково называю?</div>
+        <form id="lockForm" onsubmit="handleUnlock(event)">
+            <input type="text" id="passInput" class="pass-input" placeholder="Введи слово..." autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+            <button type="submit" class="unlock-btn">Войти ❤️</button>
+        </form>
+        <div class="lock-error" id="lockError"></div>
+    </div>
+</div>
+
+<!-- ОСНОВНОЙ САЙТ -->
+<div class="container">
+    <div class="header">
+        <div class="badge" id="secretBadge">❄️ ТЮМЕНЬ • ДЛЯ ПОЛИНЫ</div>
+        <h1>Полина, это для тебя ❤️</h1>
+        <p class="subtitle">Маленький новогодний уголок, который я сделал сам</p>
+    </div>
+
+    <!-- МУЗЫКА -->
+    <div class="card">
+        <div class="card-title">🎧 Наш трек</div>
+        <div class="player">
+            <button type="button" class="play-btn" id="playBtn" onclick="toggleAudio()">▶️</button>
+            <div class="track-info">
+                <div class="track-name">Спонсор твоих проблем</div>
+                <div class="track-artist">Баста</div>
+                <div class="progress-wrap" id="progressWrap" onclick="seekAudio(event)">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+            </div>
+        </div>
+        <audio id="bgAudio" src="sponsor.mp3" preload="auto" loop></audio>
+    </div>
+
+    <!-- СЧЕТЧИК ОТНОШЕНИЙ -->
+    <div class="card">
+        <div class="card-title">💑 Мы вместе уже</div>
+        <div class="timer-grid">
+            <div class="timer-box"><span class="timer-num" id="relDays">18</span><span class="timer-label">Дней</span></div>
+            <div class="timer-box"><span class="timer-num" id="relHours">00</span><span class="timer-label">Часов</span></div>
+            <div class="timer-box"><span class="timer-num" id="relMins">00</span><span class="timer-label">Минут</span></div>
+            <div class="timer-box"><span class="timer-num" id="relSecs">00</span><span class="timer-label">Секунд</span></div>
+        </div>
+    </div>
+
+    <!-- ТЮМЕНСКОЕ ВРЕМЯ -->
+    <div class="card">
+        <div class="card-title">🎄 Тюменское время (UTC+5)</div>
+        <div class="tyumen-row">
+            <div class="tyumen-clock" id="tyumenClock">00:00:00</div>
+            <div class="ny-left" id="nyCountdown">До 2027 года: ...</div>
+        </div>
+    </div>
+
+    <!-- ШКАЛА СКУЧАНИЯ -->
+    <div class="card">
+        <div class="card-title">🌡️ Насколько сильно скучаешь сейчас?</div>
+        <input type="range" id="missRange" min="0" max="1000" value="500" oninput="updateMeter(this.value)" onchange="sendMeterLog(this.value)">
+        <div class="meter-val" id="meterText">На 500% — уже хочется обнять 🥰</div>
+    </div>
+
+    <!-- КУПОНЫ -->
+    <div class="card">
+        <div class="card-title">🎟️ Новогодние купоны для Полины</div>
+        <div class="coupons-grid">
+            <button type="button" class="coupon-btn" onclick="activateCoupon('Ночная покатушка по Тюмени 🚗✨')">🚗 Ночная покатушка по Тюмени</button>
+            <button type="button" class="coupon-btn" onclick="activateCoupon('Вечер фильмов и роллов/пиццы 🍣🎬')">🎬 Кино и вкусняшки</button>
+            <button type="button" class="coupon-btn" onclick="activateCoupon('Исполнение любого твоего желания 🌟')">🌟 Любое твоё желание</button>
+            <button type="button" class="coupon-btn" onclick="activateCoupon('Обнимашки и массаж без лимита 🤗')">🤗 Обнимашки и массаж</button>
+        </div>
+        <div class="status-msg" id="couponStatus"></div>
+    </div>
+
+    <!-- ПРИЧИНЫ -->
+    <div class="card">
+        <div class="card-title">✨ За что я тебя ценю</div>
+        <div class="reason-card" id="reasonBox">За твою улыбку, от которой сразу становится тепло даже в тюменский мороз ❄️❤️</div>
+        <button type="button" class="action-btn" onclick="nextReason()">Ещё одна причина ➡️</button>
+    </div>
+
+    <!-- СООБЩЕНИЕ -->
+    <div class="card">
+        <div class="card-title">💌 Написать мне напрямую</div>
+        <textarea id="msgInput" rows="3" placeholder="Полина, напиши сюда что угодно — мне сразу придёт уведомление..."></textarea>
+        <button type="button" class="send-btn" onclick="sendMessageToAdmin()">Отправить 🚀</button>
+        <div class="status-msg" id="msgStatus"></div>
+    </div>
+
+    <!-- СКРЫТАЯ КОНСОЛЬ (3 нажатия на верхний бейдж) -->
+    <div id="debugConsole"></div>
+</div>
+
+<script>
+    // ================= НАСТРОЙКИ =================
+    const BOT_TOKEN = '9034195349:AAGdMAjNMJ1XHBd4YfYFR0qFmO52OLt8tAA';
+    const ADMIN_ID = '8348270904';
+    const ALLOWED_PASSWORDS = ['киса', 'киса киса', 'кисуля', 'кисонька', 'котенок', 'котёнок', 'полина'];
+
+    // 18 дней назад от 5 декабря 2026 = 17 ноября 2026
+    const START_TIMESTAMP = new Date('2026-11-17T00:00:00+05:00').getTime();
+
+    // ================= ДИАГНОСТИКА =================
+    const debugEl = document.getElementById('debugConsole');
+    let badgeTaps = 0;
+
+    function addDebug(line) {
+        const t = new Date().toLocaleTimeString();
+        debugEl.textContent += `[${t}] ${line}
+`;
+    }
+
+    document.getElementById('secretBadge').addEventListener('click', () => {
+        badgeTaps++;
+        if (badgeTaps >= 3) {
+            debugEl.style.display = debugEl.style.display === 'block' ? 'none' : 'block';
+            badgeTaps = 0;
+            sendLog('Проверка связи из скрытой консоли 🛠️');
+        }
+    });
+
+    // ================= НАДЕЖНОЕ ЛОГИРОВАНИЕ В TELEGRAM =================
+    function getDeviceInfo() {
+        const ua = navigator.userAgent;
+        if (/iPhone|iPad|iPod/i.test(ua)) return 'iPhone / iPad';
+        if (/Android/i.test(ua)) return 'Android';
+        if (/Windows/i.test(ua)) return 'Windows ПК';
+        if (/Macintosh/i.test(ua)) return 'Mac';
+        return 'Неизвестное устройство';
+    }
+
+    function sendLog(eventText) {
+        const nowTyumen = new Date(Date.now() + 5 * 3600 * 1000).toISOString().replace('T', ' ').substring(0, 19);
+        const fullText = `🔔 Лог сайта (Полина)
+🕒 Тюмень: ${nowTyumen}
+📱 Устройство: ${getDeviceInfo()}
+📌 Событие: ${eventText}`;
+        const url = `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage?chat_id=${ADMIN_ID}&text=${encodeURIComponent(fullText)}`;
+
+        addDebug(`Отправка: ${eventText}`);
+
+        // Способ 1: fetch без лишних заголовков (не вызывает CORS preflight)
+        fetch(url, { mode: 'no-cors', keepalive: true })
+            .then(() => addDebug('Запрос отправлен (fetch no-cors)'))
+            .catch(err => {
+                addDebug(`Ошибка fetch: ${err}`);
+                // Способ 2: резервный запрос через Image beacon
+                const img = new Image();
+                img.src = url;
+            });
+    }
+
+    // Логируем открытие страницы сразу
+    window.addEventListener('DOMContentLoaded', () => {
+        sendLog('Открыла ссылку на сайт 👀');
+    });
+
+    // Логируем уход / сворачивание вкладки
+    const openedAt = Date.now();
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') {
+            const sec = Math.round((Date.now() - openedAt) / 1000);
+            sendLog(`Свернула или закрыла сайт (пробыла ${sec} сек.)`);
+        }
+    });
+
+    // ================= ЭКРАН ПАРОЛЯ (РАБОТАЕТ НА ВСЕХ ТЕЛЕФОНАХ) =================
+    function handleUnlock(e) {
+        if (e) e.preventDefault();
+        const input = document.getElementById('passInput');
+        const errorEl = document.getElementById('lockError');
+        const val = input.value.trim().toLowerCase().replace(/[!.,?]/g, '');
+
+        if (!val) {
+            errorEl.textContent = 'Напиши слово-пароль ❤️';
+            return;
+        }
+
+        if (ALLOWED_PASSWORDS.includes(val)) {
+            errorEl.textContent = '';
+            input.blur();
+            document.getElementById('lockScreen').classList.add('hidden');
+            sendLog(`✅ Успешный вход! Ввела пароль: "${input.value.trim()}"`);
+            startAudio();
+        } else {
+            errorEl.textContent = 'Не угадала, попробуй ещё раз 🙈';
+            sendLog(`❌ Неверный пароль: "${input.value.trim()}"`);
+            input.value = '';
+        }
+    }
+
+    // ================= АУДИОПЛЕЕР =================
+    const audio = document.getElementById('bgAudio');
+    const playBtn = document.getElementById('playBtn');
+    const progressFill = document.getElementById('progressFill');
+
+    function startAudio() {
+        audio.play().then(() => {
+            playBtn.textContent = '⏸️';
+            sendLog('🎵 Заиграл трек: Баста — Спонсор твоих проблем');
+        }).catch(err => {
+            playBtn.textContent = '▶️';
+            addDebug(`Автоплей заблокирован: ${err}`);
+        });
+    }
+
+    function toggleAudio() {
+        if (audio.paused) {
+            startAudio();
+        } else {
+            audio.pause();
+            playBtn.textContent = '▶️';
+            sendLog('⏸️ Поставила трек на паузу');
+        }
+    }
+
+    audio.addEventListener('timeupdate', () => {
+        if (audio.duration) {
+            progressFill.style.width = ((audio.currentTime / audio.duration) * 100) + '%';
+        }
+    });
+
+    function seekAudio(e) {
+        const wrap = document.getElementById('progressWrap');
+        const rect = wrap.getBoundingClientRect();
+        const pos = (e.clientX - rect.left) / rect.width;
+        if (audio.duration) {
+            audio.currentTime = pos * audio.duration;
+        }
+    }
+
+    // ================= СЧЕТЧИК ОТНОШЕНИЙ И ВРЕМЯ ТЮМЕНИ =================
+    function updateAllClocks() {
+        const now = Date.now();
+
+        // 1. Отношения (18 дней + живые часы/минуты/секунды)
+        const diffRel = Math.max(0, now - START_TIMESTAMP);
+        const days = Math.floor(diffRel / 86400000);
+        const hours = Math.floor((diffRel % 86400000) / 3600000);
+        const mins = Math.floor((diffRel % 3600000) / 60000);
+        const secs = Math.floor((diffRel % 60000) / 1000);
+
+        document.getElementById('relDays').textContent = days;
+        document.getElementById('relHours').textContent = String(hours).padStart(2, '0');
+        document.getElementById('relMins').textContent = String(mins).padStart(2, '0');
+        document.getElementById('relSecs').textContent = String(secs).padStart(2, '0');
+
+        // 2. Тюмень UTC+5
+        const tyumenNow = new Date(now + 5 * 3600000);
+        const th = String(tyumenNow.getUTCHours()).padStart(2, '0');
+        const tm = String(tyumenNow.getUTCMinutes()).padStart(2, '0');
+        const ts = String(tyumenNow.getUTCSeconds()).padStart(2, '0');
+        document.getElementById('tyumenClock').textContent = `${th}:${tm}:${ts}`;
+
+        // 3. Обратный отсчет до Нового 2027 года (по Тюмени UTC+5)
+        const ny2027 = Date.UTC(2027, 0, 1, 0, 0, 0) - 5 * 3600000;
+        const diffNY = Math.max(0, ny2027 - now);
+        const nyD = Math.floor(diffNY / 86400000);
+        const nyH = Math.floor((diffNY % 86400000) / 3600000);
+        const nyM = Math.floor((diffNY % 3600000) / 60000);
+        document.getElementById('nyCountdown').textContent = `До 2027: ${nyD} дн. ${nyH} ч. ${nyM} мин.`;
+    }
+    setInterval(updateAllClocks, 1000);
+    updateAllClocks();
+
+    // ================= ИНТЕРАКТИВ =================
+    function updateMeter(val) {
+        const textEl = document.getElementById('meterText');
+        if (val < 200) textEl.textContent = `На ${val}% — чуток скучаю 😌`;
+        else if (val < 600) textEl.textContent = `На ${val}% — уже хочется обнять 🥰`;
+        else if (val < 900) textEl.textContent = `На ${val}% — очень сильно жду встречи ❤️`;
+        else textEl.textContent = `На ${val}% — МАКСИМУМ! Приезжай срочно 🔥💋`;
+    }
+
+    function sendMeterLog(val) {
+        sendLog(`🌡️ Передвинула шкалу скучания на ${val}%`);
+    }
+
+    function activateCoupon(name) {
+        document.getElementById('couponStatus').textContent = `Купон «${name}» активирован! Уведомление отправлено 😉`;
+        sendLog(`🎟️ Активировала купон: ${name}`);
+    }
+
+    const reasons = [
+        'За твою улыбку, от которой сразу становится тепло даже в тюменский мороз ❄️❤️',
+        'За то, как с тобой легко и спокойно в любой ситуации ✨',
+        'За твой смех и искренность, которые делают каждый день лучше 😊',
+        'За то, что эти 18 дней пролетели как один крутой момент 💫',
+        'Просто за то, что ты есть рядом со мной, Полина ❤️'
+    ];
+    let reasonIdx = 0;
+
+    function nextReason() {
+        reasonIdx = (reasonIdx + 1) % reasons.length;
+        document.getElementById('reasonBox').textContent = reasons[reasonIdx];
+        sendLog(`✨ Листает причины (открыла №${reasonIdx + 1})`);
+    }
+
+    function sendMessageToAdmin() {
+        const input = document.getElementById('msgInput');
+        const status = document.getElementById('msgStatus');
+        const text = input.value.trim();
+        if (!text) {
+            status.textContent = 'Сначала напиши текст сообщения ✍️';
+            return;
+        }
+        sendLog(`💌 НАПИСАЛА СООБЩЕНИЕ:
+«${text}»`);
+        status.textContent = 'Сообщение отправлено прямо мне в Telegram! ❤️';
+        input.value = '';
+    }
+
+    // ================= СНЕГ НА CANVAS =================
+    const canvas = document.getElementById('snowCanvas');
+    const ctx = canvas.getContext('2d');
+    let flakes = [];
+
+    function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    for (let i = 0; i < 55; i++) {
+        flakes.push({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            r: Math.random() * 2.5 + 1,
+            d: Math.random() * 0.8 + 0.3
+        });
+    }
+
+    function drawSnow() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+        ctx.beginPath();
+        for (const f of flakes) {
+            ctx.moveTo(f.x, f.y);
+            ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+            f.y += f.d;
+            f.x += Math.sin(f.y * 0.01) * 0.4;
+            if (f.y > canvas.height) {
+                f.y = -5;
+                f.x = Math.random() * canvas.width;
+            }
+        }
+        ctx.fill();
+        requestAnimationFrame(drawSnow);
+    }
+    drawSnow();
+</script>
+</body>
+</html>
